@@ -1,0 +1,21 @@
+name: Bump sentinel
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bump-sentinel:
+    permissions:
+      contents: read # the reusable workflow checks out its scripts
+      actions: read # its report job downloads the report artifact
+      pull-requests: write # lists the changed files; posts the not-reviewed comment and label
+    uses: asakura/actions/.github/workflows/bump-sentinel.yml@e35e21882a61e3c9598c532589734e96b5a7c052 # v2.0.0
+    secrets:
+      anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

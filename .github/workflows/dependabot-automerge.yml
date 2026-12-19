@@ -1,0 +1,52 @@
+name: Dependabot automerge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: automerge
+    # The pull request's author, not the actor: a person who comments
+    # `@dependabot rebase` is the actor of the rebased run.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # enable auto-merge
+      pull-requests: write # enable auto-merge
+    steps:
+      - name: Fetch the update metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Majors and 0.x versions never merge on their own. A missing field fails
+      # closed: nothing is enabled.
+      - name: Check the bumps
+        id: eligible
+        env:
+          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          if jq -e 'length > 0 and all(.[]; (.updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor") and ((.prevVersion // "") | test("^[1-9]")))' <<<"${UPDATES}" >/dev/null; then
+            echo "ok=true" | tee -a "${GITHUB_OUTPUT}"
+          else
+            echo "ok=false" | tee -a "${GITHUB_OUTPUT}"
+          fi
+
+      # Auto-merge waits for the required checks, bump-sentinel among them.
+      - name: Enable auto-merge
+        if: steps.eligible.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --rebase "${PR_URL}"
