@@ -13,9 +13,10 @@ concurrency:
 jobs:
   bump-sentinel:
     permissions:
-      contents: read # the reusable workflow checks out its scripts
+      contents: write # checks out its scripts; turns auto-merge off when the verdict is not safe
       actions: read # its report job downloads the report artifact
       pull-requests: write # lists the changed files; posts the not-reviewed comment and label
-    uses: asakura/actions/.github/workflows/bump-sentinel.yml@e35e21882a61e3c9598c532589734e96b5a7c052 # v2.0.0
+      statuses: write # posts the bump-sentinel / verdict commit status
+    uses: asakura/actions/.github/workflows/bump-sentinel.yml@6355b608fffe100e2a9ad7a9a3e133082a95efb1 # v2.1.0
     secrets:
       anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
