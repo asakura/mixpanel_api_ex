@@ -17,6 +17,6 @@ jobs:
       actions: read # its report job downloads the report artifact
       pull-requests: write # lists the changed files; posts the not-reviewed comment and label
       statuses: write # posts the bump-sentinel / verdict commit status
-    uses: asakura/actions/.github/workflows/bump-sentinel.yml@61f9d7f865a8a19a28fda0dfeea03fb3ab8fc193 # v2.1.1
+    uses: asakura/actions/.github/workflows/bump-sentinel.yml@0364437e74820d36a86f237cc777af41453e9100 # v2.2.0
     secrets:
       anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
